@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a1a12">
+<meta name="robots" content="noindex">
+<title>Cake &amp; Steak Beauty · Trial photos</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://storage.googleapis.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--choc:#2a1a12;--choc2:#3b261b;--cream:#f6eadb;--muted:#cdb9a5;--gold:#d4ad5a;--ok:#86d39a;--bad:#f0a08a;--line:rgba(246,234,219,.18)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--choc);color:var(--cream);font:17px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.08;margin:0 0 .4em}
+h1{font-size:38px}h2{font-size:30px}
+p{margin:0 0 1em}
+button{font:inherit;cursor:pointer;border:0}
+.screen{display:none;min-height:100%;padding:max(24px,env(safe-area-inset-top)) 22px max(28px,env(safe-area-inset-bottom))}
+.screen.on{display:flex;flex-direction:column}
+.wrap{max-width:560px;margin:0 auto;width:100%;display:flex;flex-direction:column;flex:1}
+.brand{font:600 13px/1 Inter,sans-serif;letter-spacing:.02em;color:var(--gold);margin-bottom:18px}
+.big{background:var(--gold);color:var(--choc);font-weight:600;font-size:19px;border-radius:14px;padding:17px 20px;width:100%;min-height:56px}
+.big[disabled]{opacity:.35}
+.ghostbtn{background:transparent;color:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px 18px;width:100%;min-height:50px;margin-top:10px}
+.muted{color:var(--muted)}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--gold);animation:sp 1s linear infinite;margin:30vh auto 20px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.center{text-align:center}
+.checks{list-style:none;padding:0;margin:8px 0 22px}
+.checks li{display:flex;gap:14px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}
+.checks input{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--muted);margin:0;display:grid;place-content:center}
+.checks input:checked{background:var(--gold);border-color:var(--gold)}
+.checks input:checked::after{content:"";width:8px;height:14px;border:solid var(--choc);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.checks label{flex:1}
+.checks b{display:block;font-weight:600}
+.pill{display:inline-block;background:var(--choc2);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:14px;margin-bottom:14px}
+.spacer{flex:1}
+/* camera */
+#s-cam{padding:0;position:fixed;inset:0;background:#000}
+#s-cam.on{display:block}
+#stage{position:absolute;inset:0;overflow:hidden}
+#video,#ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#ghost{opacity:.38;pointer-events:none}
+#ghost.off{opacity:0}
+#overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#topbar{position:absolute;left:0;right:0;top:0;padding:max(12px,env(safe-area-inset-top)) 14px 12px;background:linear-gradient(rgba(20,12,8,.85),rgba(20,12,8,0))}
+#step{font-size:14px;color:var(--muted)}
+#msg{font-size:24px;line-height:1.2;font-weight:600;margin-top:4px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+#msg.good{color:var(--ok)}
+#refbox{position:absolute;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 76px);width:84px;border-radius:10px;overflow:hidden;border:2px solid var(--gold);background:#000;display:none}
+#refbox img{display:block;width:100%;transform:scaleX(-1)}
+#refbox span{display:block;font-size:11px;text-align:center;padding:2px 0;background:var(--gold);color:var(--choc);font-weight:600}
+#bottombar{position:absolute;left:0;right:0;bottom:0;padding:12px 12px max(14px,env(safe-area-inset-bottom));background:linear-gradient(rgba(20,12,8,0),rgba(20,12,8,.88))}
+#chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}
+.chip{font-size:13px;padding:5px 10px;border-radius:99px;background:rgba(0,0,0,.45);border:1px solid var(--line);color:var(--muted)}
+.chip.ok{color:#0d2a14;background:var(--ok);border-color:var(--ok)}
+#tools{display:flex;gap:8px}
+#tools button{flex:1;min-height:46px;border-radius:12px;background:rgba(0,0,0,.5);color:var(--cream);border:1px solid var(--line);font-size:14px}
+#count{position:absolute;inset:0;display:none;place-items:center;font:700 140px/1 "Cormorant Garamond",serif;color:var(--cream);text-shadow:0 4px 30px rgba(0,0,0,.6);pointer-events:none}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
+#card{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);background:rgba(42,26,18,.94);border:1px solid var(--line);border-radius:18px;padding:22px;display:none;text-align:center}
+#card img{width:110px;border-radius:10px;margin:0 auto 10px;display:block;transform:scaleX(-1)}
+#card h2{font-size:28px}
+#up{position:absolute;left:0;right:0;top:calc(max(12px,env(safe-area-inset-top)) + 4px);text-align:right;padding-right:14px;font-size:12px;color:var(--muted);pointer-events:none}
+#rotate{position:fixed;inset:0;background:var(--choc);display:none;place-items:center;text-align:center;padding:30px;z-index:9}
+@media (orientation:landscape) and (max-height:520px){body.cam #rotate{display:grid}}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 20px}
+.grid figure{margin:0}
+.grid img{width:100%;aspect-ratio:3/4;object-fit:contain;border-radius:8px;display:block;background:#1a0f0a}
+.grid figcaption{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.25}
+.err{background:rgba(240,160,138,.12);border:1px solid rgba(240,160,138,.4);border-radius:12px;padding:14px;margin:10px 0 16px}
+ol.steps{padding-left:22px;margin:0 0 18px}ol.steps li{margin:6px 0}
+.small{font-size:14px}
+</style>
+</head>
+<body>
+<div id="rotate"><div><h2>Turn your phone upright</h2><p class="muted">Hold it straight up and down, like a mirror.</p></div></div>
+
+<section id="s-load" class="screen on"><div class="wrap center"><div class="spin"></div><p id="loadmsg" class="muted">Getting your photo session ready…</p></div></section>
+
+<section id="s-info" class="screen"><div class="wrap">
+  <div class="brand">CAKE &amp; STEAK BEAUTY · TRIAL PHOTOS</div>
+  <h1 id="info-h">All done</h1>
+  <p id="info-p" class="muted"></p>
+  <div id="info-extra"></div>
+  <div class="spacer"></div>
+  <button id="info-btn" class="ghostbtn" style="display:none"></button>
+</div></section>
+
+<section id="s-intro" class="screen"><div class="wrap">
+  <div class="brand">CAKE &amp; STEAK BEAUTY · TRIAL PHOTOS</div>
+  <span id="intro-pill" class="pill">Before photos</span>
+  <h1 id="intro-h">Hi!</h1>
+  <p id="intro-p" class="muted">3 photos, about 2 minutes. The camera guides you and takes each photo for you.</p>
+  <p class="small" style="margin-bottom:2px"><b>Tick each one when it's true:</b></p>
+  <ul class="checks" id="checklist">
+    <li><input type="checkbox" id="c1"><label for="c1"><b>Facing a window, in daylight</b><span class="muted small">Midday is best. Stand where the light falls evenly on your whole face. No direct sun on your face.</span></label></li>
+    <li><input type="checkbox" id="c2"><label for="c2"><b>Indoor lights off</b><span class="muted small">Window light only, so every week looks the same.</span></label></li>
+    <li><input type="checkbox" id="c3"><label for="c3"><b>Clean, bare face and lips</b><span class="muted small">No makeup, no product on your skin or lips for 30 minutes.</span></label></li>
+    <li><input type="checkbox" id="c4"><label for="c4"><b>Hair off your face, glasses off</b><span class="muted small">Forehead, ears and jaw showing.</span></label></li>
+    <li><input type="checkbox" id="c5"><label for="c5"><b>Phone at eye level, in both hands</b><span class="muted small">Elbows tucked in. Same spot as last time.</span></label></li>
+  </ul>
+  <button id="start" class="big" disabled>Start</button>
+  <p class="muted small center" style="margin-top:12px">Turn your sound on: the camera talks you into place.</p>
+</div></section>
+
+<section id="s-cam" class="screen">
+  <div id="stage">
+    <video id="video" playsinline muted autoplay></video>
+    <img id="ghost" alt="">
+    <canvas id="overlay"></canvas>
+    <div id="flash"></div>
+    <div id="count"></div>
+    <div id="topbar"><div id="step"></div><div id="msg">Starting the camera…</div></div>
+    <div id="up"></div>
+    <div id="refbox"><img id="refimg" alt="Your first photo"><span>First photo</span></div>
+    <div id="card"><img id="cardimg" alt=""><h2 id="cardh"></h2><p id="cardp" class="muted" style="margin:0"></p></div>
+    <div id="bottombar">
+      <div id="chips"></div>
+      <div id="tools"><button id="t-ghost">Hide guide</button><button id="t-sound">Sound on</button><button id="t-help">Help</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="s-help" class="screen"><div class="wrap">
+  <div class="brand">HELP</div>
+  <h2>Tips for a perfect photo</h2>
+  <ol class="steps">
+    <li>Stand facing the window, about an arm's length from it, so light falls evenly on both cheeks.</li>
+    <li>Hold the phone straight up at eye level with both hands, elbows tucked in.</li>
+    <li>Line your face up with the see-through guide. It's your first photo.</li>
+    <li>Follow the voice. When everything turns green, hold still and it takes the photo itself.</li>
+    <li>Blurry? Wipe your front camera lens with a soft cloth.</li>
+    <li>Too dark or too bright all day? You have all week: try again another day, near midday.</li>
+  </ol>
+  <button id="help-back" class="big">Back to the camera</button>
+</div></section>
+
+<section id="s-send" class="screen"><div class="wrap">
+  <div class="brand">CAKE &amp; STEAK BEAUTY · TRIAL PHOTOS</div>
+  <h1 id="send-h">Sending your photos…</h1>
+  <p id="send-p" class="muted">Keep this page open for a moment.</p>
+  <div id="send-err" class="err" style="display:none"></div>
+  <div class="grid" id="send-grid"></div>
+  <div class="spacer"></div>
+  <button id="send-retry" class="big" style="display:none">Try sending again</button>
+  <button id="send-reset" class="ghostbtn" style="display:none">Clear practice photos</button>
+</div></section>
+
+<script type="module">
+// ---------- settings ----------
+const MP_VER = '1.2.3';
+const MP_BASE = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}`;
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+const TEST = window.__CS_TEST || null;
+const DEG = 180 / Math.PI;
+const SHOTS = {
+  front: { label: 'Straight on', yaw: 0, intro: 'Look straight at the phone with a relaxed face.', say: 'First photo. Look straight at the phone, with a relaxed face.' },
+  left:  { label: 'Turn to your left', yaw: 40, intro: 'Slowly turn your head to your left until you match the outline. Keep your eyes on the screen.', say: 'Next. Slowly turn your head to your left.' },
+  right: { label: 'Turn to your right', yaw: -40, intro: 'Slowly turn your head to your right until you match the outline. Keep your eyes on the screen.', say: 'Last one. Slowly turn your head to your right.' }
+};
+const ORDER = ['front', 'left', 'right'];
+const ZONES = {
+  serum: [
+    ['front', 'forehead', 'Forehead'],
+    ['left', 'crow_r', "Crow's feet, right eye"],
+    ['right', 'crow_l', "Crow's feet, left eye"],
+    ['left', 'jowl_r', 'Jowl, right side'],
+    ['right', 'jowl_l', 'Jowl, left side']
+  ],
+  gloss: [
+    ['front', 'lips', 'Lips'],
+    ['left', 'lips_r', 'Lips, right side'],
+    ['right', 'lips_l', 'Lips, left side']
+  ]
+};
+const OVAL = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+
+// ---------- small helpers ----------
+const $ = id => document.getElementById(id);
+const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); document.body.classList.toggle('cam', id === 's-cam'); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+function b64urlDecode(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return atob(s); }
+function info(h, p, extra, btn) {
+  $('info-h').textContent = h; $('info-p').textContent = p || '';
+  const ex = $('info-extra'); ex.innerHTML = ''; if (extra) ex.appendChild(extra);
+  const b = $('info-btn');
+  if (btn) { b.style.display = ''; b.textContent = btn.text; b.onclick = btn.go; } else b.style.display = 'none';
+  show('s-info');
+}
+
+// ---------- session ----------
+const params = new URLSearchParams(location.search);
+const code = params.get('t');
+let API = null;
+try { if (params.get('k')) API = b64urlDecode(params.get('k')); } catch (e) { API = null; }
+const PRACTICE = !(code && API);
+let cfg = null;          // session config
+let shots = [];          // shots still to take
+let shotIdx = 0;
+let results = [];        // captured photos this session
+
+async function loadConfig() {
+  if (PRACTICE) {
+    const refs = store.get('cs_practice_refs') || {};
+    return { ok: true, practice: true, name: '', product: 'both', session: refs.front ? 1 : 0, label: 'Practice', open: true, state: 'open', done: [], refs };
+  }
+  let lastErr = null;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(API + (API.includes('?') ? '&' : '?') + 'action=config&t=' + encodeURIComponent(code), { cache: 'no-store' });
+      const j = await r.json();
+      return j;
+    } catch (e) { lastErr = e; await sleep(1200 * (i + 1)); }
+  }
+  throw lastErr || new Error('network');
+}
+
+function setupIntro() {
+  const name = cfg.name ? cfg.name.split(' ')[0] : '';
+  $('intro-pill').textContent = cfg.label;
+  $('intro-h').textContent = PRACTICE ? 'Practice run' : (name ? `Hi ${name}!` : 'Hi!');
+  let p = `${shots.length} photo${shots.length > 1 ? 's' : ''}, about 2 minutes. The camera guides you and takes each photo for you.`;
+  if (PRACTICE) p = 'Nothing is sent anywhere. Your first practice photos become the guide for your next practice run, so you can see how matching works.';
+  else if (cfg.session === 0) p += ' Take these before you use your product for the first time.';
+  $('intro-p').textContent = p;
+  const boxes = [...document.querySelectorAll('#checklist input')];
+  const upd = () => { $('start').disabled = !boxes.every(b => b.checked); };
+  boxes.forEach(b => b.addEventListener('change', upd)); upd();
+  show('s-intro');
+}
+
+// ---------- speech + sound ----------
+let soundOn = store.get('cs_sound') !== false;
+let lastSaid = '', lastSaidAt = 0, audioCtx = null;
+function speak(text, force) {
+  if (!soundOn || !('speechSynthesis' in window)) return;
+  const now = performance.now();
+  if (!force && text === lastSaid && now - lastSaidAt < 6500) return;
+  if (!force && now - lastSaidAt < 2600) return;
+  lastSaid = text; lastSaidAt = now;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 1; u.pitch = 1; u.lang = 'en-US';
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function click() {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = 1100; g.gain.value = 0.12; o.connect(g); g.connect(audioCtx.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.12); o.stop(audioCtx.currentTime + 0.13);
+  } catch (e) {}
+}
+function setSoundBtn() { $('t-sound').textContent = soundOn ? 'Sound on' : 'Sound off'; }
+
+// ---------- camera + face tracking ----------
+const video = $('video'), overlay = $('overlay'), octx = overlay.getContext('2d');
+const small = document.createElement('canvas'), sctx = small.getContext('2d', { willReadFrequently: true });
+let stream = null, lm = null, running = false, wakeLock = null;
+
+async function makeLandmarker() {
+  if (TEST && TEST.makeLandmarker) return TEST.makeLandmarker();
+  const { FaceLandmarker, FilesetResolver } = await import(`${MP_BASE}/vision_bundle.mjs`);
+  const files = await FilesetResolver.forVisionTasks(`${MP_BASE}/wasm`);
+  const opts = d => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true, minFacePresenceConfidence: 0.6, minTrackingConfidence: 0.6 });
+  try { return await FaceLandmarker.createFromOptions(files, opts('GPU')); }
+  catch (e) { return await FaceLandmarker.createFromOptions(files, opts('CPU')); }
+}
+
+async function startCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Object.assign(new Error('nocam'), { name: 'NoCamera' });
+  stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 2560 }, height: { ideal: 1440 } } });
+  video.srcObject = stream;
+  await video.play().catch(() => {});
+  for (let i = 0; i < 50 && !(video.videoWidth > 0); i++) await sleep(100);
+  try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+}
+function stopCamera() {
+  running = false;
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null;
+  try { wakeLock && wakeLock.release(); } catch (e) {}
+}
+
+// ---------- measurements ----------
+function poseOf(L, W, H) {
+  const a = L[234], b = L[454];
+  const yaw = Math.atan2(b.z - a.z, b.x - a.x) * DEG;               // + = turned to their own left
+  const t = L[10], c = L[152];
+  const pitch = Math.atan2(t.z - c.z, (c.y - t.y) * H / W) * DEG;   // + = chin up
+  const e1 = L[33], e2 = L[263];
+  const roll = Math.atan2((e2.y - e1.y) * H, (e2.x - e1.x) * W) * DEG;
+  const faceH = Math.hypot((c.x - t.x) * W, (c.y - t.y) * H) / H;
+  let x0 = 1e9, x1 = -1e9; for (const i of OVAL) { x0 = Math.min(x0, L[i].x); x1 = Math.max(x1, L[i].x); }
+  const cx = (x0 + x1) / 2, cy = (t.y + c.y) / 2;   // centre of the face outline
+  return { yaw, pitch, roll, faceH, cx, cy };
+}
+function patch(img, W, H, p, r) {
+  const x0 = Math.max(0, Math.round(p.x * W - r)), x1 = Math.min(W - 1, Math.round(p.x * W + r));
+  const y0 = Math.max(0, Math.round(p.y * H - r)), y1 = Math.min(H - 1, Math.round(p.y * H + r));
+  let R = 0, G = 0, B = 0, n = 0, clip = 0;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const i = (y * W + x) * 4, r_ = img[i], g_ = img[i + 1], b_ = img[i + 2];
+    R += r_; G += g_; B += b_; n++; if (r_ >= 250 || g_ >= 250 || b_ >= 250) clip++;
+  }
+  if (!n) return null;
+  R /= n; G /= n; B /= n;
+  return { R, G, B, Y: 0.299 * R + 0.587 * G + 0.114 * B, n, clip };
+}
+function lightOf(L) {
+  const vw = video.videoWidth, vh = video.videoHeight;
+  const W = 160, H = Math.round(160 * vh / vw);
+  if (small.width !== W) { small.width = W; small.height = H; }
+  sctx.drawImage(video, 0, 0, W, H);
+  const img = sctx.getImageData(0, 0, W, H).data;
+  const fh = Math.hypot((L[152].x - L[10].x) * W, (L[152].y - L[10].y) * H);
+  const r = Math.max(2, fh * 0.055);
+  const fore = patch(img, W, H, L[151], r), rc = patch(img, W, H, L[205], r), lc = patch(img, W, H, L[425], r);
+  const parts = [fore, rc, lc].filter(Boolean);
+  let R = 0, G = 0, B = 0, n = 0, clip = 0;
+  parts.forEach(q => { R += q.R * q.n; G += q.G * q.n; B += q.B * q.n; n += q.n; clip += q.clip; });
+  R /= n; G /= n; B /= n;
+  const luma = 0.299 * R + 0.587 * G + 0.114 * B;
+  // background: top corners of the frame
+  const bgp = [patch(img, W, H, { x: 0.08, y: 0.06 }, W * 0.06), patch(img, W, H, { x: 0.92, y: 0.06 }, W * 0.06)].filter(Boolean);
+  const bgY = bgp.reduce((s, q) => s + q.Y, 0) / Math.max(1, bgp.length);
+  return { luma, lr: (rc && lc) ? (rc.Y + 1) / (lc.Y + 1) : 1, rg: (R + 1) / (G + 1), bg: (B + 1) / (G + 1), clip: clip / n, bgY };
+}
+function sharpOf(src, L, sw, sh) {
+  // face box from landmarks, scaled to 320px wide, variance of the Laplacian
+  let x0 = 1, x1 = 0, y0 = 1, y1 = 0;
+  for (const i of OVAL) { const p = L[i]; x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+  const bx = Math.max(0, x0 * sw), by = Math.max(0, y0 * sh), bw = Math.min(sw - bx, (x1 - x0) * sw), bh = Math.min(sh - by, (y1 - y0) * sh);
+  if (bw < 20 || bh < 20) return 0;
+  const W = 320, H = Math.round(320 * bh / bw);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const cx = c.getContext('2d', { willReadFrequently: true });
+  cx.drawImage(src, bx, by, bw, bh, 0, 0, W, H);
+  const d = cx.getImageData(0, 0, W, H).data;
+  const g = new Float32Array(W * H);
+  for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
+  let s = 0, s2 = 0, n = 0;
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    const i = y * W + x, v = g[i - 1] + g[i + 1] + g[i - W] + g[i + W] - 4 * g[i];
+    s += v; s2 += v * v; n++;
+  }
+  const m = s / n; return s2 / n - m * m;
+}
+function blend(res) {
+  const b = {}; const c = res.faceBlendshapes && res.faceBlendshapes[0];
+  if (c && c.categories) c.categories.forEach(k => { b[k.categoryName] = k.score; });
+  return b;
+}
+
+// ---------- the rules ----------
+function target(shot) {
+  const ref = cfg.refs && cfg.refs[shot] && cfg.refs[shot].m;
+  if (ref) return { ref: true, yaw: ref.yaw, pitch: ref.pitch, roll: ref.roll, faceH: ref.faceH, cx: ref.cx, cy: ref.cy,
+    tYaw: shot === 'front' ? 4 : 5, tPitch: 5, tRoll: 3, tSize: 0.07, tCx: 0.06, tCy: 0.06, m: ref };
+  const side = shot !== 'front';
+  return { ref: false, yaw: SHOTS[shot].yaw, pitch: 0, roll: 0, faceH: 0.61, cx: 0.5, cy: 0.47,
+    tYaw: side ? 6 : 4, tPitch: 14, tRoll: side ? 5 : 3, tSize: 0.14, tCx: side ? 0.2 : 0.1, tCy: 0.1, m: null };
+}
+// returns {ok, msg, key, chips}
+function judge(shot, P, Lt, B, loose) {
+  const T = target(shot);
+  if (loose) ['tYaw', 'tPitch', 'tRoll', 'tSize', 'tCx', 'tCy'].forEach(k => { T[k] *= 1.35; });
+  const chips = { Face: true, Distance: false, Angle: false, Light: false, Relaxed: false, Still: false };
+  const fail = (key, msg) => ({ ok: false, key, msg, chips });
+  // light that blocks everything
+  if (Lt.luma < 55) return fail('dark', 'Too dark. Move closer to the window.');
+  if (Lt.bgY > 175 && Lt.bgY > Lt.luma * 1.55) return fail('backlit', 'The window is behind you. Turn around to face it.');
+  // distance + framing
+  const sz = P.faceH / T.faceH;
+  if (sz < 1 - T.tSize) return fail('far', sz < 0.75 ? 'Bring the phone closer to your face.' : 'Bring the phone a little closer.');
+  if (sz > 1 + T.tSize) return fail('near', 'Move the phone a little farther away.');
+  const mx = 1 - P.cx, tmx = 1 - T.cx;   // as seen on the mirrored screen
+  if (mx - tmx > T.tCx) return fail('cx', 'Move the phone a little to your right.');
+  if (tmx - mx > T.tCx) return fail('cx', 'Move the phone a little to your left.');
+  if (P.cy - T.cy > T.tCy) return fail('cy', 'Lower the phone a little.');
+  if (T.cy - P.cy > T.tCy) return fail('cy', 'Raise the phone a little.');
+  chips.Distance = true;
+  // angle
+  const dy = P.yaw - T.yaw;
+  if (dy < -T.tYaw) return fail('yaw', dy < -15 ? 'Turn your head to your left.' : 'Turn your head a little to your left.');
+  if (dy > T.tYaw) return fail('yaw', dy > 15 ? 'Turn your head to your right.' : 'Turn your head a little to your right.');
+  const dp = P.pitch - T.pitch;
+  if (dp > T.tPitch) return fail('pitch', 'Lower your chin a little.');
+  if (dp < -T.tPitch) return fail('pitch', 'Lift your chin a little.');
+  if (Math.abs(P.roll - T.roll) > T.tRoll) return fail('roll', 'Straighten your head. Keep it level, no tilt.');
+  chips.Angle = true;
+  // expression
+  if (B && Object.keys(B).length) {
+    const eye = shot === 'front' ? 0.55 : 0.7;
+    if ((B.eyeBlinkLeft || 0) > eye || (B.eyeBlinkRight || 0) > eye) return fail('eyes', 'Open your eyes.');
+    if (((B.mouthSmileLeft || 0) + (B.mouthSmileRight || 0)) / 2 > 0.35) return fail('smile', 'Relax your face. No smile.');
+    if ((B.jawOpen || 0) > 0.18) return fail('mouth', 'Close your lips gently.');
+    if ((B.browInnerUp || 0) > 0.5 || ((B.browOuterUpLeft || 0) + (B.browOuterUpRight || 0)) / 2 > 0.5) return fail('brows', 'Relax your eyebrows.');
+  }
+  chips.Relaxed = true;
+  // light quality
+  if (Lt.clip > 0.08) return fail('glare', 'Too much glare. Step back from the window, or close a sheer curtain.');
+  if (shot === 'front' && !T.ref && (Lt.lr < 0.78 || Lt.lr > 1.28)) return fail('uneven', 'One side of your face is in shadow. Face the window straight on.');
+  if (T.ref) {
+    const m = T.m;
+    const dl = Math.log(Lt.luma / m.luma);
+    if (dl < -0.25) return fail('dim', 'Darker than your first photo. Move closer to the window.');
+    if (dl > 0.25) return fail('bright', 'Brighter than your first photo. Step back from the window.');
+    if (shot === 'front' && Math.abs(Math.log(Lt.lr / m.lr)) > 0.15) return fail('side', 'The light is hitting a different side than in your first photo. Stand in the same spot, facing the window.');
+    if (Math.abs(Math.log(Lt.rg / m.rg)) > 0.10 || Math.abs(Math.log(Lt.bg / m.bg)) > 0.12) return fail('colour', 'The light colour does not match your first photo. Turn off indoor lights. Window light only.');
+  }
+  chips.Light = true;
+  return { ok: true, key: 'ok', msg: 'Perfect. Hold still.', chips };
+}
+
+// ---------- drawing ----------
+function mapPt(p) {
+  const cw = overlay.width, ch = overlay.height, vw = video.videoWidth, vh = video.videoHeight;
+  const s = Math.max(cw / vw, ch / vh), dw = vw * s, dh = vh * s;
+  return [(cw - dw) / 2 + (1 - p.x) * dw, (ch - dh) / 2 + p.y * dh];
+}
+function drawOutline(pts, color, dash, width) {
+  octx.save(); octx.strokeStyle = color; octx.lineWidth = width; octx.setLineDash(dash || []);
+  octx.beginPath(); pts.forEach((p, i) => { const [x, y] = mapPt(p); i ? octx.lineTo(x, y) : octx.moveTo(x, y); }); octx.closePath(); octx.stroke(); octx.restore();
+}
+function draw(L, ok) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.round(overlay.clientWidth * dpr), h = Math.round(overlay.clientHeight * dpr);
+  if (overlay.width !== w || overlay.height !== h) { overlay.width = w; overlay.height = h; }
+  octx.clearRect(0, 0, w, h);
+  const ref = cfg.refs && cfg.refs[shots[shotIdx]] && cfg.refs[shots[shotIdx]].m;
+  if (ref && ref.oval) drawOutline(ref.oval.map(([x, y]) => ({ x, y })), 'rgba(212,173,90,.95)', [10 * dpr, 8 * dpr], 3 * dpr);
+  else drawGuideOval(dpr);
+  if (L) drawOutline(OVAL.map(i => L[i]), ok ? 'rgba(134,211,154,.95)' : 'rgba(246,234,219,.75)', [], 2.5 * dpr);
+}
+function drawGuideOval(dpr) {
+  const T = target(shots[shotIdx]);
+  const cw = overlay.width, ch = overlay.height, vw = video.videoWidth || 9, vh = video.videoHeight || 16;
+  const s = Math.max(cw / vw, ch / vh), dh = vh * s, dw = vw * s;
+  const ry = T.faceH * dh * 0.58, rx = ry * 0.74 * (shots[shotIdx] === 'front' ? 1 : 0.86);
+  const cx = (cw - dw) / 2 + (1 - T.cx) * dw, cy = (ch - dh) / 2 + T.cy * dh;
+  octx.save(); octx.strokeStyle = 'rgba(212,173,90,.95)'; octx.lineWidth = 3 * dpr; octx.setLineDash([10 * dpr, 8 * dpr]);
+  octx.beginPath(); octx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); octx.stroke(); octx.restore();
+}
+function setChips(ch) {
+  $('chips').innerHTML = Object.entries(ch).map(([k, v]) => `<span class="chip${v ? ' ok' : ''}">${v ? '✓ ' : ''}${k}</span>`).join('');
+}
+function setMsg(t, good) { const m = $('msg'); if (m.textContent !== t) m.textContent = t; m.classList.toggle('good', !!good); }
+
+// ---------- the live loop ----------
+let goodFrames = 0, noFaceSince = 0, lastVT = -1, frameNo = 0, lastLight = null, prevL = null, still = 0;
+let smooth = null, counting = false, countStart = 0, capturing = false, failSharp = 0, lastJudge = null;
+function ema(prev, cur, a) { if (!prev) return { ...cur }; const o = {}; for (const k in cur) o[k] = prev[k] + a * (cur[k] - prev[k]); return o; }
+
+let loopId = 0;
+function startLoop() {
+  const id = ++loopId;
+  const f = () => { if (!running || id !== loopId) return; requestAnimationFrame(f); tick(); };
+  requestAnimationFrame(f);
+}
+function tick() {
+  if (capturing || video.readyState < 2 || !video.videoWidth) return;
+  const vt = video.currentTime; if (vt === lastVT) return; lastVT = vt;
+  let res;
+  try { res = lm.detectForVideo(video, performance.now()); } catch (e) { return; }
+  frameNo++;
+  const L = res && res.faceLandmarks && res.faceLandmarks[0];
+  const shot = shots[shotIdx];
+  if (!L) {
+    smooth = null; goodFrames = 0; cancelCount(); draw(null, false);
+    if (!noFaceSince) noFaceSince = performance.now();
+    const long = performance.now() - noFaceSince > 2500;
+    setMsg(long ? "I can't see your face. Hold the phone at eye level, facing you." : 'Fit your face inside the outline.');
+    setChips({ Face: false, Distance: false, Angle: false, Light: false, Relaxed: false, Still: false });
+    if (long) speak("I can't see your face. Hold the phone at eye level, facing you.");
+    return;
+  }
+  noFaceSince = 0;
+  const W = video.videoWidth, H = video.videoHeight;
+  smooth = ema(smooth, poseOf(L, W, H), 0.35);
+  if (frameNo % 3 === 0 || !lastLight) lastLight = lightOf(L);
+  // stillness: movement of a few points between frames
+  if (prevL) {
+    let mv = 0; for (const i of [1, 10, 152, 234, 454]) mv += Math.hypot(L[i].x - prevL[i].x, L[i].y - prevL[i].y);
+    still = mv / 5 < 0.0035 ? still + 1 : 0;
+  }
+  prevL = L.map(p => ({ x: p.x, y: p.y }));
+  const J = judge(shot, smooth, lastLight, blend(res), counting);
+  lastJudge = { J, L, P: { ...smooth }, Lt: { ...lastLight } };
+  let ok = J.ok;
+  if (ok) J.chips.Still = still >= 4;
+  draw(L, ok);
+  setChips(J.chips);
+  if (!ok) {
+    goodFrames = 0;
+    cancelCount();
+    setMsg(J.msg); speak(J.msg);
+    return;
+  }
+  if (still < 4) { setMsg('Hold still…', true); return; }
+  goodFrames++;
+  if (!counting && goodFrames >= 8) beginCount();
+  if (counting) {
+    const left = 3 - Math.floor((performance.now() - countStart) / 750);
+    if (left > 0) { $('count').style.display = 'grid'; $('count').textContent = left; setMsg('Perfect. Hold still.', true); }
+    else { $('count').style.display = 'none'; counting = false; capture(); }
+  }
+}
+function beginCount() { counting = true; countStart = performance.now(); speak('Perfect. Hold still.', true); }
+function cancelCount() { if (counting) { counting = false; $('count').style.display = 'none'; } }
+
+// ---------- capture ----------
+function grabFrame() {
+  const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight;
+  c.getContext('2d').drawImage(video, 0, 0); return c;
+}
+function toB64(canvas, q) { return canvas.toDataURL('image/jpeg', q).split(',')[1]; }
+function scaled(src, maxSide) {
+  const s = Math.min(1, maxSide / Math.max(src.width, src.height));
+  const c = document.createElement('canvas'); c.width = Math.round(src.width * s); c.height = Math.round(src.height * s);
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c;
+}
+function boxOf(L, idx, W, H, padX, padY) {
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  idx.forEach(i => { const x = L[i].x * W, y = L[i].y * H; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+  const w = x1 - x0, h = y1 - y0;
+  return [x0 - w * padX, y0 - h * padY, w * (1 + 2 * padX), h * (1 + 2 * padY)];
+}
+function centerBox(cx, cy, w, h) { return [cx - w / 2, cy - h / 2, w, h]; }
+function zoneBox(key, L, W, H) {
+  const U = Math.hypot((L[152].x - L[10].x) * W, (L[152].y - L[10].y) * H);  // face height in px
+  const P = i => [L[i].x * W, L[i].y * H];
+  switch (key) {
+    case 'forehead': {
+      const b = boxOf(L, [54, 103, 67, 109, 10, 338, 297, 332, 284, 70, 63, 105, 66, 107, 336, 296, 334, 293, 300], W, H, 0.06, 0.12);
+      return b;
+    }
+    case 'crow_r': case 'crow_l': {
+      const [o, i] = key === 'crow_r' ? [33, 133] : [263, 362];
+      const [ox, oy] = P(o), [ix] = P(i);
+      return centerBox(ox + 0.55 * (ox - ix), oy + 0.02 * U, 0.42 * U, 0.32 * U);
+    }
+    case 'jowl_r': return boxOf(L, [61, 172, 136, 150, 149, 176, 58, 214, 192], W, H, 0.22, 0.22);
+    case 'jowl_l': return boxOf(L, [291, 397, 365, 379, 378, 400, 288, 434, 416], W, H, 0.22, 0.22);
+    case 'lips': return boxOf(L, [61, 291, 0, 17, 37, 267, 84, 314, 40, 270, 91, 321], W, H, 0.35, 0.65);
+    case 'lips_r': return boxOf(L, [0, 17, 61, 37, 40, 91, 84, 181, 185, 146], W, H, 0.45, 0.6);
+    case 'lips_l': return boxOf(L, [0, 17, 291, 267, 270, 321, 314, 405, 409, 375], W, H, 0.45, 0.6);
+  }
+  return null;
+}
+function crop(src, box, maxSide) {
+  let [x, y, w, h] = box;
+  x = Math.max(0, x); y = Math.max(0, y); w = Math.min(src.width - x, w); h = Math.min(src.height - y, h);
+  if (w < 16 || h < 16) return null;
+  const s = Math.min(1, maxSide / Math.max(w, h));
+  const c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
+  c.getContext('2d').drawImage(src, x, y, w, h, 0, 0, c.width, c.height); return c;
+}
+function zonesFor(shot) {
+  const prod = (cfg.product || 'both').toLowerCase();
+  const list = [];
+  if (prod === 'serum' || prod === 'both') list.push(...ZONES.serum);
+  if (prod === 'gloss' || prod === 'both') list.push(...ZONES.gloss);
+  return list.filter(z => z[0] === shot);
+}
+
+async function capture() {
+  capturing = true;
+  const shot = shots[shotIdx];
+  const snap = lastJudge;
+  // burst of 3 frames, keep the sharpest
+  const frames = [];
+  for (let i = 0; i < 3; i++) {
+    const f = grabFrame();
+    let L = snap.L;
+    try { const r = lm.detectForVideo(video, performance.now()); if (r && r.faceLandmarks && r.faceLandmarks[0]) L = r.faceLandmarks[0]; } catch (e) {}
+    frames.push({ f, L, s: sharpOf(f, L, f.width, f.height) });
+    if (i < 2) await sleep(110);
+  }
+  frames.sort((a, b) => b.s - a.s);
+  const best = frames[0];
+  click(); const fl = $('flash'); fl.style.opacity = '0.85'; setTimeout(() => { fl.style.opacity = '0'; }, 120);
+  // sharpness rules
+  const ref = cfg.refs && cfg.refs[shot] && cfg.refs[shot].m;
+  const minAbs = 7, minRel = ref && ref.sharp ? ref.sharp * 0.55 : 0;
+  if (best.s < Math.max(minAbs, minRel)) {
+    failSharp++;
+    const m = failSharp >= 2 ? 'Still blurry. Wipe your front camera lens with a soft cloth, then hold the phone with both hands.' : 'That one was blurry. Hold the phone with both hands and keep very still.';
+    setMsg(m); speak(m, true);
+    await sleep(2600); goodFrames = 0; still = 0; capturing = false; return;
+  }
+  failSharp = 0;
+  const L = best.L, W = best.f.width, H = best.f.height;
+  const P = poseOf(L, W, H), Lt = snap.Lt;
+  const m = { yaw: +P.yaw.toFixed(2), pitch: +P.pitch.toFixed(2), roll: +P.roll.toFixed(2), faceH: +P.faceH.toFixed(4), cx: +P.cx.toFixed(4), cy: +P.cy.toFixed(4),
+    luma: +Lt.luma.toFixed(1), lr: +Lt.lr.toFixed(3), rg: +Lt.rg.toFixed(3), bg: +Lt.bg.toFixed(3), clip: +Lt.clip.toFixed(3), sharp: +best.s.toFixed(1), w: W, h: H,
+    oval: OVAL.map(i => [+L[i].x.toFixed(4), +L[i].y.toFixed(4)]) };
+  const full = toB64(best.f, 0.92);
+  const thumbC = scaled(best.f, 720), thumb = toB64(thumbC, 0.72);
+  const zones = zonesFor(shot).map(([, key, label]) => { const c = crop(best.f, zoneBox(key, L, W, H), 1000); return c ? { key, label, b64: toB64(c, 0.92) } : null; }).filter(Boolean);
+  results.push({ shot, label: SHOTS[shot].label, thumb, zones, m });
+  queue.push({ action: 'photo', t: code, session: cfg.session, shot, image: full, thumb, zones, m, ua: navigator.userAgent.slice(0, 160) });
+  pump();
+  // show "got it", then next shot
+  $('cardimg').src = 'data:image/jpeg;base64,' + thumb;
+  $('cardh').textContent = 'Got it ✓';
+  const next = shots[shotIdx + 1];
+  $('cardp').textContent = next ? `Next: ${SHOTS[next].label.toLowerCase()}.` : 'All photos taken.';
+  $('card').style.display = 'block';
+  speak(next ? 'Got it.' : 'Got it. All done.', true);
+  await sleep(1700);
+  $('card').style.display = 'none';
+  shotIdx++; goodFrames = 0; still = 0; smooth = null;
+  if (shotIdx >= shots.length) { finish(); return; }
+  beginShot();
+  capturing = false;
+}
+
+// ---------- uploads ----------
+const queue = []; let sending = false, sentCount = 0, sendError = null;
+async function pump() {
+  if (sending) return; sending = true;
+  while (queue.length) {
+    const job = queue[0];
+    if (PRACTICE) { savePractice(job); queue.shift(); sentCount++; continue; }
+    let ok = false;
+    for (let i = 0; i < 4 && !ok; i++) {
+      try {
+        $('up').textContent = `Sending photo ${sentCount + 1}…`;
+        const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(job) });
+        const j = await r.json();
+        if (j && j.ok) ok = true; else { sendError = (j && j.error) || 'error'; await sleep(1500 * (i + 1)); }
+      } catch (e) { sendError = 'network'; await sleep(2000 * (i + 1)); }
+    }
+    if (!ok) break;
+    queue.shift(); sentCount++; sendError = null;
+    $('up').textContent = `${sentCount} sent ✓`;
+  }
+  sending = false;
+  if (finishing) renderFinish();
+}
+function savePractice(job) {
+  const refs = store.get('cs_practice_refs') || {};
+  if (!refs[job.shot]) { refs[job.shot] = { m: job.m, thumb: 'data:image/jpeg;base64,' + job.thumb }; store.set('cs_practice_refs', refs); }
+}
+
+// ---------- flow ----------
+function beginShot() {
+  const shot = shots[shotIdx];
+  const ref = cfg.refs && cfg.refs[shot];
+  $('step').textContent = `${cfg.label} · photo ${shotIdx + 1 + (ORDER.length - shots.length)} of ${ORDER.length} · ${SHOTS[shot].label}`;
+  const g = $('ghost');
+  if (ref && ref.thumb) { g.src = ref.thumb; g.style.display = ''; $('refimg').src = ref.thumb; $('refbox').style.display = 'block'; }
+  else { g.removeAttribute('src'); g.style.display = 'none'; $('refbox').style.display = 'none'; }
+  $('t-ghost').style.display = ref ? '' : 'none';
+  setMsg(SHOTS[shot].intro); speak(SHOTS[shot].say + (ref ? ' Match the see-through guide.' : ''), true);
+}
+let finishing = false;
+function finish() {
+  stopCamera(); finishing = true; capturing = false;
+  show('s-send'); renderFinish();
+}
+function renderFinish() {
+  const grid = $('send-grid');
+  grid.innerHTML = '';
+  results.forEach(r => {
+    const add = (b64, cap, mirror) => { const f = document.createElement('figure'); const i = document.createElement('img'); i.src = 'data:image/jpeg;base64,' + b64; if (mirror) i.style.transform = 'scaleX(-1)'; const c = document.createElement('figcaption'); c.textContent = cap; f.append(i, c); grid.appendChild(f); };
+    add(r.thumb, r.label, false);
+    r.zones.forEach(z => add(z.b64, z.label, false));
+  });
+  if (queue.length && !sending && !PRACTICE) {
+    $('send-h').textContent = "Your photos haven't sent yet";
+    $('send-p').textContent = 'Check your Wi-Fi or data, then tap the button. Keep this page open: your photos are safe here until they send.';
+    $('send-retry').style.display = ''; $('send-err').style.display = 'none';
+    return;
+  }
+  if (queue.length) { $('send-h').textContent = 'Sending your photos…'; $('send-p').textContent = 'Keep this page open for a moment.'; $('send-retry').style.display = 'none'; return; }
+  $('send-retry').style.display = 'none';
+  if (PRACTICE) {
+    $('send-h').textContent = 'Practice done ✓';
+    $('send-p').textContent = 'These are your photos and the close-ups made from them. Run the practice again: your first practice photos are now the see-through guide.';
+    $('send-reset').style.display = '';
+  } else {
+    const name = cfg.name ? cfg.name.split(' ')[0] : '';
+    $('send-h').textContent = `All done${name ? ', ' + name : ''} ✓`;
+    $('send-p').textContent = cfg.next ? `Thank you! Your next photos: ${cfg.next}. You'll get an email that morning.` : 'Thank you! That was your last set of trial photos.';
+  }
+}
+$('send-retry').onclick = () => { $('send-h').textContent = 'Sending your photos…'; $('send-retry').style.display = 'none'; pump(); };
+$('send-reset').onclick = () => { store.del('cs_practice_refs'); location.reload(); };
+
+async function enterCamera() {
+  show('s-cam'); setSoundBtn();
+  setMsg('Starting the camera…');
+  try { await startCamera(); }
+  catch (e) { return camError(e); }
+  if (!lm) {
+    setMsg('Loading the face guide…');
+    try { lm = await makeLandmarker(); }
+    catch (e) { stopCamera(); return info('Could not load the face guide', 'Check your internet connection, then try again. Wi-Fi works best.', null, { text: 'Try again', go: () => location.reload() }); }
+  }
+  running = true; beginShot(); startLoop();
+}
+function camError(e) {
+  stopCamera();
+  const ua = navigator.userAgent;
+  const inApp = /FBAN|FBAV|Instagram|Line\/|GSA\/|Snapchat|TikTok/i.test(ua);
+  const ios = /iPhone|iPad|iPod/i.test(ua);
+  const ol = document.createElement('ol'); ol.className = 'steps';
+  const steps = inApp ? ['Tap the ••• or share button at the top or bottom of this screen.', ios ? 'Choose "Open in Safari".' : 'Choose "Open in Chrome" (or "Open in browser").', 'Allow the camera when asked.']
+    : ios ? ['Open your iPhone Settings.', 'Scroll down and tap Safari (or Apps, then Safari).', 'Tap Camera and choose Allow.', 'Come back here and tap Try again.']
+    : ['Tap the icon to the left of the web address at the top of Chrome.', 'Tap Permissions (or Site settings), then Camera, and choose Allow.', 'Come back here and tap Try again.'];
+  steps.forEach(s => { const li = document.createElement('li'); li.textContent = s; ol.appendChild(li); });
+  info('The camera is blocked', inApp ? 'This page opened inside another app, which blocks the camera.' : 'This page needs your camera to take your trial photos.', ol, { text: 'Try again', go: () => enterCamera() });
+}
+
+$('start').onclick = () => {
+  // unlock speech + sound inside the tap (needed on iPhone)
+  try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch (e) {}
+  if (soundOn && 'speechSynthesis' in window) { try { const u = new SpeechSynthesisUtterance("Let's start."); speechSynthesis.speak(u); lastSaidAt = performance.now(); } catch (e) {} }
+  enterCamera();
+};
+$('t-ghost').onclick = () => { const g = $('ghost'); g.classList.toggle('off'); $('t-ghost').textContent = g.classList.contains('off') ? 'Show guide' : 'Hide guide'; };
+$('t-sound').onclick = () => { soundOn = !soundOn; store.set('cs_sound', soundOn); setSoundBtn(); if (!soundOn) try { speechSynthesis.cancel(); } catch (e) {} };
+$('t-help').onclick = () => { running = false; show('s-help'); };
+$('help-back').onclick = () => { show('s-cam'); if (!stream) return enterCamera(); running = true; startLoop(); };
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && stream && !finishing) { stopCamera(); }
+  else if (!document.hidden && !stream && !finishing && document.body.classList.contains('cam')) { enterCamera(); }
+});
+
+// ---------- start ----------
+(async function main() {
+  try { cfg = await loadConfig(); }
+  catch (e) { return info("Can't reach the trial right now", 'Check your internet connection, then try again.', null, { text: 'Try again', go: () => location.reload() }); }
+  if (!cfg || !cfg.ok) {
+    const nf = cfg && cfg.error === 'not_found';
+    return info(nf ? "This link doesn't work" : "Can't open your photos right now", nf ? 'Please use the link in your latest email from Cake & Steak Beauty.' : 'Please try again in a few minutes.', null, { text: 'Try again', go: () => location.reload() });
+  }
+  if (cfg.state === 'notyet') return info('Not yet!', `Your first trial photos open on ${cfg.opens}. You'll get an email that morning.`);
+  if (cfg.state === 'finished') return info('The trial is finished', 'Thank you for taking part!');
+  if (cfg.state === 'closed') return info('This trial link is closed', 'Questions? Reply to any of your trial emails.');
+  shots = ORDER.filter(s => !(cfg.done || []).includes(s));
+  if (!shots.length) return info(`${cfg.label}: done ✓`, cfg.next ? `You've already sent this week's photos. Your next photos: ${cfg.next}.` : "You've sent all your photos. Thank you!");
+  setupIntro();
+})();
+window.__CS = { judge: (...a) => judge(...a), poseOf, target: s => target(s), get cfg() { return cfg; }, set cfg(v) { cfg = v; } };
+</script>
+</body>
+</html>
